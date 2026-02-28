@@ -1,0 +1,15 @@
+# Render Blueprint — Loan Eligibility App
+# Deploy: Connect repo at https://dashboard.render.com and use this blueprint, or create a Web Service manually.
+
+services:
+  - type: web
+    name: loan-eligibility
+    runtime: python
+    region: oregon
+
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.0
