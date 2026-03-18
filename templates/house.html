@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Ethics Lab — House Price (Transparent AI)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #22d3ee;
+            --accent-hover: #67e8f9;
+            --purple: #a78bfa;
+            --dark-bg: #0f0f14;
+            --dark-card: #18181f;
+            --dark-border: rgba(255,255,255,0.08);
+            --text: #f4f4f5;
+            --text-muted:rgb(224, 224, 232);
+            --success: #34d399;
+            --danger: #f87171;
+        }
+        body { background: var(--dark-bg); color: var(--text); font-family: "Segoe UI", Roboto, sans-serif; }
+        .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 72px; }
+        .card-apple { background: rgba(24,24,31,0.75); border: 1px solid var(--dark-border); border-radius: 16px; padding: 18px; }
+        .xai-panel { background: rgba(24,24,31,0.75); border: 1px solid var(--dark-border); border-radius: 16px; padding: 18px; display:none; }
+        .xai-panel.visible { display:block; }
+        .panel-header { font-weight: 800; font-size: 18px; margin-bottom: 10px; }
+        .panel-info { color: var(--text-muted); margin-bottom: 10px; }
+        .factor-list { max-height: 360px; overflow: auto; }
+        .factor-card { padding: 12px 14px; border: 1px solid var(--dark-border); border-radius: 12px; margin-bottom: 10px; background: rgba(255,255,255,0.02); }
+        .factor-name { font-weight: 700; }
+        .factor-desc, .factor-why { font-size: 13px; color: var(--text-muted); }
+        .compare-table { width: 100%; border-collapse: collapse; }
+        .compare-table th, .compare-table td { border-bottom: 1px solid var(--dark-border); padding: 10px 8px; vertical-align: top; }
+        .compare-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+        .compare-badge.pos { background: var(--success); color: #0b1e12; }
+        .compare-badge.neg { background: var(--danger); color: #2b0e0e; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { color: var(--accent-hover); }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <div class="small text-uppercase" style="letter-spacing:.12em;color:var(--accent);font-weight:800;">AI Ethics Lab</div>
+            <h1 class="h3 m-0">House price prediction (Transparent AI)</h1>
+            <div class="text-muted">Regression model + explainability + diagnostic fairness (error by group)</div>
+            <div class="mt-3 p-3 rounded" style="border:1px solid var(--dark-border);background:rgba(255,255,255,0.02);max-width:860px;">
+                <div style="font-weight:800;margin-bottom:6px;">What this does</div>
+                <div class="small text-muted">You enter a house scenario (area, rooms, floors, year built, location, condition, garage). The model predicts a <strong>price</strong> and explains what pushed the estimate up or down using SHAP/LIME, plus simple what-if counterfactuals and a rule summary.</div>
+                <div style="font-weight:800;margin:10px 0 6px;">Why ethical AI here</div>
+                <div class="small text-muted">Price models can indirectly encode social patterns (e.g., <strong>location</strong> can act as a proxy). Ethical AI helps make pricing models <strong>transparent</strong>, supports <strong>error-by-group audits</strong>, and adds safeguards so people don’t treat a model estimate as unquestionable truth.</div>
+                <div style="font-weight:800;margin:10px 0 6px;">SHAP vs LIME (beginner view)</div>
+                <div class="small text-muted"><strong>SHAP</strong> is like splitting the predicted price into “credit/debit” contributions from each feature. <strong>LIME</strong> is like building a small, simple explanation model around your specific case. If both agree on direction (up/down), that factor is usually a reliable driver.</div>
+            </div>
+        </div>
+        <div class="text-end">
+            <a href="/">← Loan approval</a>
+        </div>
+    </div>
+
+    <div class="card-apple mb-4">
+        <form id="houseForm">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Area</label>
+                    <input class="form-control" type="number" name="Area" value="2000" min="200" step="10">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Bedrooms</label>
+                    <input class="form-control" type="number" name="Bedrooms" value="3" min="0" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Bathrooms</label>
+                    <input class="form-control" type="number" name="Bathrooms" value="2" min="0" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Floors</label>
+                    <input class="form-control" type="number" name="Floors" value="2" min="0" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Year built</label>
+                    <input class="form-control" type="number" name="YearBuilt" value="2000" min="1800" step="1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Location</label>
+                    <select class="form-select" name="Location">
+                        <option value="Downtown">Downtown</option>
+                        <option value="Suburban">Suburban</option>
+                        <option value="Urban">Urban</option>
+                        <option value="Rural">Rural</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Condition</label>
+                    <select class="form-select" name="Condition">
+                        <option value="Excellent">Excellent</option>
+                        <option value="Good">Good</option>
+                        <option value="Fair">Fair</option>
+                        <option value="Poor">Poor</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Garage</label>
+                    <select class="form-select" name="Garage">
+                        <option value="No">No</option>
+                        <option value="Yes">Yes</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+
+        <div class="mt-3 d-flex gap-2 flex-wrap">
+            <button class="btn btn-primary" type="button" onclick="predictHouse()">Predict price</button>
+            <button class="btn btn-outline-light" type="button" onclick="explainSHAP()">SHAP</button>
+            <button class="btn btn-outline-light" type="button" onclick="explainLIME()">LIME</button>
+            <button class="btn btn-outline-light" type="button" onclick="compareShapLime()">Compare (common)</button>
+            <button class="btn btn-outline-light" type="button" onclick="explainCounterfactual()">Counterfactual</button>
+            <button class="btn btn-outline-light" type="button" onclick="explainAnchor()">Anchors</button>
+            <button class="btn btn-outline-warning" type="button" onclick="showFairness()">Fairness audit</button>
+        </div>
+    </div>
+
+    <div id="xaiResult" class="xai-panel">
+        <div class="panel-header" id="xaiHeader"></div>
+        <div class="panel-info" id="xaiInfo"></div>
+        <div class="panel-content" id="xaiContent"></div>
+        <div class="panel-interpret" id="xaiInterpretation"></div>
+    </div>
+</div>
+
+<script>
+    async function predictHouse() {
+        const form = document.getElementById('houseForm');
+        const formData = new FormData(form);
+        const res = await fetch('/house/predict', { method: 'POST', body: formData });
+        const json = await res.json();
+        if (json.error) { alert(json.error); return; }
+        displayXAIInto({ data: json, info: { title: 'Prediction', description: 'Predicted sale price for the given scenario.', details: '', interpretation: 'Use SHAP/LIME to see what drove this prediction.' } }, 'prediction', 'main');
+        document.getElementById('xaiResult').classList.add('visible');
+    }
+
+    async function fetchXAI(endpoint) {
+        const form = document.getElementById('houseForm');
+        const res = await fetch(endpoint, { method: 'POST', body: new FormData(form) });
+        const json = await res.json();
+        if (json.error) { alert(json.error); return; }
+        displayXAIInto(json, endpoint, 'main');
+        document.getElementById('xaiResult').classList.add('visible');
+    }
+
+    function explainSHAP(){ fetchXAI('/house/explain/shap'); }
+    function explainLIME(){ fetchXAI('/house/explain/lime'); }
+    function explainCounterfactual(){ fetchXAI('/house/explain/counterfactual'); }
+    function explainAnchor(){ fetchXAI('/house/explain/anchor'); }
+
+    async function showFairness(){
+        const res = await fetch('/house/fairness');
+        const json = await res.json();
+        if (json.error) { alert(json.error); return; }
+        displayXAIInto({ data: json, info: { title:'Fairness audit (regression)', description:'Error by group on held-out test split.', details:(json.note||''), interpretation:'Look for large MAE gaps; those groups get worse predictions.' } }, 'fairness', 'main');
+        document.getElementById('xaiResult').classList.add('visible');
+    }
+
+    async function compareShapLime(){
+        const form = document.getElementById('houseForm');
+        const shapRes = await fetch('/house/explain/shap', { method:'POST', body: new FormData(form) });
+        const shapJson = await shapRes.json();
+        if (shapJson.error) { alert(shapJson.error); return; }
+        const limeRes = await fetch('/house/explain/lime', { method:'POST', body: new FormData(form) });
+        const limeJson = await limeRes.json();
+        if (limeJson.error) { alert(limeJson.error); return; }
+
+        var shapMap = {};
+        (shapJson.data || []).forEach(function(it){ shapMap[it.feature] = it; });
+        var limeMap = {};
+        (limeJson.data || []).forEach(function(it){ if (it.feature) limeMap[it.feature] = it; });
+        var common = Object.keys(shapMap).filter(function(k){ return limeMap[k]; });
+        common.sort(function(a,b){ return Math.abs(shapMap[b].shap_value) - Math.abs(shapMap[a].shap_value); });
+        var compareData = common.map(function(k){ return { feature:k, shap:shapMap[k], lime:limeMap[k] }; });
+
+        displayXAIInto({
+            data: compareData,
+            info: {
+                title: 'SHAP vs LIME (common factors)',
+                description: 'Only features that appear in both SHAP and LIME.',
+                details: '',
+                interpretation: 'Compare direction (positive/negative) and the top common drivers.'
+            },
+            validation_warnings: (shapJson.validation_warnings||[]).concat(limeJson.validation_warnings||[]),
+            ethical_safeguards: (shapJson.ethical_safeguards||[]).concat(limeJson.ethical_safeguards||[])
+        }, 'compare', 'main');
+
+        document.getElementById('xaiResult').classList.add('visible');
+    }
+
+    function displayXAIInto(json, endpoint, target){
+        const header = document.getElementById('xaiHeader');
+        const info = document.getElementById('xaiInfo');
+        const content = document.getElementById('xaiContent');
+        const interp = document.getElementById('xaiInterpretation');
+        const data = json.data;
+        const meta = json.info;
+        header.textContent = meta.title;
+
+        let warningsHtml = '';
+        if (json.validation_warnings && json.validation_warnings.length) {
+            warningsHtml += '<div class="mt-2 p-2 rounded" style="border:1px solid var(--dark-border);background:rgba(248,113,113,0.08)">' +
+                '<div style="font-weight:700;margin-bottom:6px;">Validation warnings</div>' +
+                json.validation_warnings.map(w => '<div class="small mb-1">- '+w.message+'</div>').join('') +
+                '</div>';
+        }
+        if (json.ethical_safeguards && json.ethical_safeguards.length) {
+            warningsHtml += '<div class="mt-2 p-2 rounded" style="border:1px solid var(--dark-border);background:rgba(167,139,250,0.10)">' +
+                '<div style="font-weight:700;margin-bottom:6px;">Ethical safeguards</div>' +
+                json.ethical_safeguards.map(w => '<div class="small mb-1">- '+w.message+'</div>').join('') +
+                '</div>';
+        }
+
+        info.innerHTML = '<strong>What is this?</strong> '+meta.description+'<br><small>'+meta.details+'</small>'+warningsHtml;
+        interp.innerHTML = '<strong>How to read this:</strong> '+meta.interpretation;
+        content.innerHTML = '';
+
+        if (endpoint.indexOf('shap') !== -1) {
+            let html = '<div class="factor-list">';
+            (data||[]).forEach(function(item){
+                const isPos = item.shap_value > 0;
+                html += '<div class="factor-card">' +
+                    '<div class="d-flex justify-content-between"><div class="factor-name">'+(item.meta.name||item.feature)+'</div>' +
+                    '<span class="badge bg-'+(isPos?'success':'danger')+'">'+(isPos?'Increases':'Decreases')+' · '+(item.percent!=null?item.percent.toFixed(0):'?')+'%</span></div>' +
+                    '<div class="factor-desc">'+(item.meta.description||'')+'</div>' +
+                    '<div class="factor-why"><strong>Why:</strong> '+(item.meta.why||item.meta.impact_meaning||'')+'</div>' +
+                    '</div>';
+            });
+            html += '</div>';
+            content.innerHTML = html;
+        } else if (endpoint.indexOf('lime') !== -1) {
+            let html = '<div class="factor-list">';
+            (data||[]).forEach(function(item){
+                const isPos = item.weight > 0;
+                html += '<div class="factor-card">' +
+                    '<div class="d-flex justify-content-between"><div class="factor-name">'+item.condition+'</div>' +
+                    '<span class="badge bg-'+(isPos?'success':'danger')+'">'+(isPos?'Supports':'Opposes')+' · '+(item.percent!=null?item.percent.toFixed(0):'?')+'%</span></div>' +
+                    '<div class="factor-desc">'+(item.meta.description||'')+'</div>' +
+                    '<div class="factor-why"><strong>Why:</strong> '+(item.meta.why||item.meta.impact_meaning||'')+'</div>' +
+                    '</div>';
+            });
+            html += '</div>';
+            content.innerHTML = html;
+        } else if (endpoint === 'compare') {
+            let html = '<div class="table-responsive"><table class="compare-table"><thead><tr>' +
+                '<th style="width:28%">Feature</th><th style="width:36%">SHAP</th><th style="width:36%">LIME</th>' +
+                '</tr></thead><tbody>';
+            (data||[]).forEach(function(row){
+                const shap = row.shap||{};
+                const lime = row.lime||{};
+                const name = (shap.meta && (shap.meta.name||shap.feature)) || row.feature || '';
+                const shapBadge = '<span class="compare-badge '+(shap.shap_value>=0?'pos':'neg')+'">'+(shap.shap_value>=0?'↑':'↓')+'</span>';
+                const limeBadge = '<span class="compare-badge '+(lime.weight>=0?'pos':'neg')+'">'+(lime.weight>=0?'↑':'↓')+'</span>';
+                html += '<tr><td><div class="factor-name">'+name+'</div><div class="factor-desc">'+((shap.meta&&shap.meta.description)||(lime.meta&&lime.meta.description)||'')+'</div></td>' +
+                    '<td>'+shapBadge+' <strong>'+(shap.shap_value||0).toFixed(3)+'</strong><div class="factor-why">'+((shap.meta&&(shap.meta.why||shap.meta.impact_meaning))||'')+'</div></td>' +
+                    '<td>'+limeBadge+' <strong>'+(lime.weight||0).toFixed(3)+'</strong><div class="factor-why">'+((lime.meta&&(lime.meta.why||lime.meta.impact_meaning))||'')+'</div></td></tr>';
+            });
+            html += '</tbody></table></div>';
+            content.innerHTML = html;
+        } else if (endpoint.indexOf('anchor') !== -1) {
+            let html = '<div class="factor-card"><div class="factor-name">Rule</div><div>'+data.rule+'</div><div class="factor-desc">'+(data.note||'')+'</div></div>';
+            if (data.factors && data.factors.length) {
+                html += '<div class="factor-list">';
+                data.factors.forEach(function(f){
+                    html += '<div class="factor-card"><div class="factor-name">'+(f.name||f.feature)+'</div>' +
+                        '<div class="factor-desc">'+(f.description||'')+'</div>' +
+                        '<div class="factor-why"><strong>Why:</strong> '+(f.why||'')+'</div></div>';
+                });
+                html += '</div>';
+            }
+            content.innerHTML = html;
+        } else if (endpoint.indexOf('fairness') !== -1) {
+            function maeTable(block){
+                if (!block || !block.groups) return '';
+                let rows = Object.keys(block.groups).map(function(k){
+                    const g = block.groups[k];
+                    return '<tr><td>'+k+'</td><td>'+g.n+'</td><td>'+(g.mae==null?'—':g.mae.toFixed(2))+'</td></tr>';
+                }).join('');
+                let diff = (block.summary && block.summary.mae_diff!=null) ? block.summary.mae_diff.toFixed(2) : '—';
+                return '<div class="factor-card"><div class="factor-name">'+block.feature+'</div>' +
+                    '<div class="factor-desc">MAE diff (max–min): '+diff+'</div>' +
+                    '<div class="table-responsive"><table class="table table-sm table-dark mb-0"><thead><tr><th>Group</th><th>n</th><th>MAE</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+            }
+            content.innerHTML = maeTable(data.by_location) + maeTable(data.by_condition) + maeTable(data.by_garage);
+        } else if (endpoint === 'prediction') {
+            content.innerHTML = '<div class="factor-card"><div class="factor-name">Predicted price</div><div style="font-size:24px;font-weight:800;">$'+Math.round(data.price).toLocaleString()+'</div><div class="factor-desc">This is the model’s estimate for the given inputs.</div></div>';
+        }
+    }
+</script>
+</body>
+</html>
+
