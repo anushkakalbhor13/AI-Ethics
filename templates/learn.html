@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+{% set title = "Learn · AI Ethics" %}
+
+{% block content %}
+<section class="hero py-5">
+  <div class="container py-3">
+    <h1 class="display-6 fw-bold mb-2">Learn AI Ethics</h1>
+    <p class="text-muted mb-0" style="max-width: 75ch;">
+      A structured learning hub with short explanations, real-world scenarios, and practical explainability (SHAP/LIME) examples.
+    </p>
+  </div>
+</section>
+
+<style>
+  :root{
+    --accent:#22d3ee;
+    --purple:#a78bfa;
+    --dark-border:rgba(255,255,255,0.08);
+    --dark-card:#18181f;
+    --dark-card-hover:#1f1f28;
+    --text:#f4f4f5;
+    --text-muted:#a1a1aa;
+    --success:#34d399;
+    --danger:#f87171;
+  }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* --- Learning platform UI (used by static/learn_platform.js) --- */
+  .lp-shell{max-width:980px;margin:0 auto;padding:0 22px 34px;}
+  .lp-tabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px;}
+  .zone-tab{
+    border:1px solid var(--dark-border);
+    background:rgba(255,255,255,0.02);
+    color:var(--text);
+    padding:10px 14px;
+    border-radius:999px;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .zone-tab:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.06);}
+  .zone-tab.active{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 3px rgba(34,211,238,.12);}
+  .zone{display:none;}
+  .zone.active{display:block;animation:fadeUp .4s ease-out;}
+
+  .lp-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+  .lp-card{
+    background:var(--dark-card);
+    border:1px solid var(--dark-border);
+    border-radius:18px;
+    overflow:hidden;
+    transform:translateY(6px);
+    opacity:.98;
+    transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+  }
+  .lp-card:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.28);box-shadow:0 14px 40px rgba(0,0,0,.22);}
+  .lp-card-top{padding:18px 18px 12px;}
+  .lp-emoji{font-size:24px;margin-bottom:8px;}
+  .lp-title{font-size:18px;font-weight:900;margin-bottom:6px;letter-spacing:-.01em;}
+  .lp-desc{color:var(--text-muted);font-size:14px;line-height:1.4;}
+  .lp-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .lp-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--dark-border);border-radius:999px;padding:6px 10px;color:var(--text-muted);font-size:12px;background:rgba(255,255,255,0.02);}
+  .lp-card-actions{padding:0 18px 18px;}
+  .lp-btn{
+    width:100%;
+    border:none;
+    border-radius:12px;
+    padding:12px 14px;
+    font-weight:900;
+    background:linear-gradient(135deg, var(--accent), #06b6d4);
+    color:#071016;
+    cursor:pointer;
+    transition:transform .2s ease, filter .2s ease;
+  }
+  .lp-btn:hover{transform:translateY(-2px);filter:brightness(1.08);}
+  .lp-muted{color:var(--text-muted);}
+
+  .lp-box{border:1px solid var(--dark-border);background:rgba(255,255,255,0.02);border-radius:16px;padding:16px;}
+  .lp-box-title{font-weight:900;margin-bottom:10px;}
+  .lp-box-body{color:var(--text-muted);line-height:1.55;}
+  .lp-lesson-grid{display:grid;gap:14px;grid-template-columns:1fr;}
+  @media (min-width: 992px){.lp-lesson-grid{grid-template-columns:1fr 1fr;}}
+  .lp-steps{margin:0;padding-left:18px;}
+
+  .mt{margin-top:14px;}
+
+  .lp-scenario{
+    width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;
+    border:1px solid var(--dark-border);background:rgba(255,255,255,0.02);color:var(--text);
+    cursor:pointer;transition:transform .2s ease,border-color .2s ease;
+  }
+  .lp-scenario:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.35);}
+  .lp-scenario-emoji{font-size:18px;}
+  .lp-scenario-title{flex:1;text-align:left;font-weight:800;}
+  .lp-scenario-arrow{color:var(--accent);font-weight:900;}
+
+  .lp-choices{display:grid;gap:10px;}
+  .lp-choice{
+    display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:14px;
+    border:1px solid var(--dark-border);background:var(--dark-card);color:var(--text);
+    cursor:pointer;transition:transform .2s ease,border-color .2s ease,background .2s ease;
+  }
+  .lp-choice:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.28);background:var(--dark-card-hover);}
+  .lp-choice-id{min-width:24px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;background:rgba(34,211,238,.15);color:var(--accent);border:1px solid rgba(34,211,238,.25);}
+
+  .lp-feedback{min-height: 10px;}
+  .lp-feedback-inner{border-radius:16px;padding:14px 16px;border:1px solid var(--dark-border);background:rgba(255,255,255,0.02);}
+  .lp-feedback-inner.ok{border-color:rgba(52,211,153,.35);box-shadow:0 0 24px rgba(52,211,153,.12);}
+  .lp-feedback-inner.no{border-color:rgba(248,113,113,.35);box-shadow:0 0 24px rgba(248,113,113,.10);}
+  .lp-feedback-title{font-weight:900;margin-bottom:6px;}
+
+  .lp-hint{color:var(--text-muted);font-size:14px;}
+
+  #funConfetti{position:relative;height:0;}
+  .confetti-dot{
+    position:absolute;top:-8px;width:8px;height:8px;border-radius:3px;
+    animation:confettiDrop .8s ease-out forwards;opacity:.95;
+  }
+  @keyframes confettiDrop{
+    from{transform:translateY(0) rotate(0deg);}
+    to{transform:translateY(68px) rotate(180deg);opacity:0;}
+  }
+</style>
+
+<div class="container py-5">
+  <div class="row g-3">
+    <div class="col-12">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">AI in simple words (for anyone)</h5>
+          <p class="text-muted mb-3" style="max-width: 90ch;">
+            AI (in this project) means a <strong>machine-learning model</strong> that finds patterns from past data and uses them to make predictions.
+            It does <em>not</em> "understand" like humans, so we must check for mistakes, bias, and hidden shortcuts.
+          </p>
+
+          <div class="accordion" id="aiBasicsAccordion">
+            <div class="accordion-item" style="background: transparent; border: 1px solid rgba(255,255,255,0.08);">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#basics1">
+                  The ML pipeline (data -> model -> prediction)
+                </button>
+              </h2>
+              <div id="basics1" class="accordion-collapse collapse" data-bs-parent="#aiBasicsAccordion">
+                <div class="accordion-body text-muted">
+                  <ul class="mb-0">
+                    <li><strong>Data:</strong> examples with inputs (features) and an output label/value.</li>
+                    <li><strong>Training:</strong> model learns patterns that best match the data.</li>
+                    <li><strong>Prediction:</strong> for a new case, model outputs a score/price/class.</li>
+                    <li><strong>Risk:</strong> if data is biased, the model can learn biased patterns.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item mt-2" style="background: transparent; border: 1px solid rgba(255,255,255,0.08);">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#basics2">
+                  What makes AI unethical in real life?
+                </button>
+              </h2>
+              <div id="basics2" class="accordion-collapse collapse" data-bs-parent="#aiBasicsAccordion">
+                <div class="accordion-body text-muted">
+                  Common failure modes: biased outcomes, unfair error rates, non-transparent decisions, privacy leakage, unsafe deployment, and lack of accountability.
+                  Ethical AI is about building guardrails to reduce these risks.
+                </div>
+              </div>
+            </div>
+            <div class="accordion-item mt-2" style="background: transparent; border: 1px solid rgba(255,255,255,0.08);">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#basics3">
+                  Key ethics principles (easy list)
+                </button>
+              </h2>
+              <div id="basics3" class="accordion-collapse collapse" data-bs-parent="#aiBasicsAccordion">
+                <div class="accordion-body text-muted">
+                  <div class="row g-2">
+                    <div class="col-md-6"><span class="badge badge-accent me-2">Fairness</span> similar cases -> similar outcomes.</div>
+                    <div class="col-md-6"><span class="badge badge-accent me-2">Transparency</span> users can understand the decision.</div>
+                    <div class="col-md-6"><span class="badge badge-accent me-2">Accountability</span> someone is responsible for impacts.</div>
+                    <div class="col-md-6"><span class="badge badge-accent me-2">Privacy</span> protect sensitive data.</div>
+                    <div class="col-md-6"><span class="badge badge-accent me-2">Safety</span> handle misuse and failures.</div>
+                    <div class="col-md-6"><span class="badge badge-accent me-2">Human oversight</span> humans can review/override.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3 align-items-stretch">
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Bias</h5>
+          <p class="text-muted mb-2">
+            Bias means the model behaves differently for different groups due to data imbalance, historical inequality, or feature proxies.
+          </p>
+          <div class="small text-muted">
+            <strong>Example:</strong> If training data contains fewer approved loans for one group, the model may learn to reject that group more often.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Fairness</h5>
+          <p class="text-muted mb-2">
+            Fairness is about checking whether outcomes or errors are uneven across groups.
+          </p>
+          <div class="small text-muted">
+            <strong>Example metrics:</strong> demographic parity (approval rate gap), equal opportunity (TPR gap), FPR gap.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Explainability</h5>
+          <p class="text-muted mb-2">
+            Explainability shows <em>why</em> a model predicted something.
+          </p>
+          <div class="small text-muted">
+            <strong>SHAP:</strong> contribution of each feature.<br>
+            <strong>LIME:</strong> local explanation for this one case.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title mb-2">Ethics scenarios (with clear “what could go wrong?”)</h5>
+          <p class="text-muted mb-4" style="max-width: 95ch;">
+            These scenarios help you explain ethics in viva: identify the risk, the affected user, the metric/check, and the mitigation.
+          </p>
+
+          <div class="row g-3">
+            <div class="col-lg-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h6 class="fw-bold mb-2">Scenario 1: Loan approval</h6>
+                  <p class="text-muted mb-3">A bank uses ML to approve/reject loans.</p>
+                  <ul class="text-muted mb-0">
+                    <li><strong>Risk:</strong> sensitive inputs (gender/marital status) influence outcomes.</li>
+                    <li><strong>Check:</strong> approval‑rate gap, TPR/FPR gap across groups.</li>
+                    <li><strong>Mitigation:</strong> remove sensitive features, audit proxies, retrain + monitor.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h6 class="fw-bold mb-2">Scenario 2: Hiring shortlist</h6>
+                  <p class="text-muted mb-3">A company ranks candidates using resume data.</p>
+                  <ul class="text-muted mb-0">
+                    <li><strong>Risk:</strong> historical bias in “successful employee” labels.</li>
+                    <li><strong>Check:</strong> error rates by gender/college/region; subgroup performance.</li>
+                    <li><strong>Mitigation:</strong> balanced data, human review, transparency + appeals.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h6 class="fw-bold mb-2">Scenario 3: House pricing</h6>
+                  <p class="text-muted mb-3">A model estimates a house price from features like location, condition.</p>
+                  <ul class="text-muted mb-0">
+                    <li><strong>Risk:</strong> <em>location</em> can be a proxy for socio‑economic status.</li>
+                    <li><strong>Check:</strong> group MAE gaps (error disparity) by location/condition.</li>
+                    <li><strong>Mitigation:</strong> model cards, constraints, and explainability for audits.</li>
+                  </ul>
+                  <div class="mt-3">
+                    <a class="btn btn-sm btn-outline-accent" href="{{ url_for('house_page') }}">Try house demo</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <div class="col-12">
+      <div class="lp-shell" id="learningPlatformRoot">
+        <div class="lp-tabs">
+          <button class="zone-tab active" data-zone="learn">📚 Learn</button>
+          <button class="zone-tab" data-zone="simulate">🎭 Simulate</button>
+          <button class="zone-tab" data-zone="chat">💬 Chat (your AI)</button>
+        </div>
+
+        <div id="funConfetti"></div>
+
+        <section class="zone active mt" data-zone="learn">
+          <div class="lp-grid" id="modulesGrid"></div>
+          <div class="lp-box mt" id="lessonPanel">
+            <div class="lp-muted">Pick a module to start learning.</div>
+          </div>
+        </section>
+
+        <section class="zone mt" data-zone="simulate">
+          <div class="lp-lesson-grid">
+            <div class="lp-box">
+              <div class="lp-box-title">🎭 Scenarios</div>
+              <div class="lp-muted mb-2">Choose a scenario and answer like it is a story game.</div>
+              <div class="lp-choices" id="scenarioList"></div>
+            </div>
+            <div class="lp-box" id="scenarioPanel">
+              <div class="lp-muted">Pick a scenario on the left.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="zone mt" data-zone="chat">
+          <div class="lp-box">
+            <div class="lp-box-title">💬 Your existing AI (unchanged)</div>
+            <div class="lp-box-body">
+              This is your real loan prediction model + SHAP/LIME tools. Run a prediction on the Prediction page for the full experience.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/learn_platform.js"></script>
+{% endblock %}

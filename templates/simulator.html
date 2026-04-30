@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% set title = "Simulator · AI Ethics Lab" %}
+
+{% block content %}
+<section class="hero py-5">
+  <div class="container py-3">
+    <h1 class="display-6 fw-bold mb-2">Simulator (What-if)</h1>
+    <p class="text-muted mb-0" style="max-width: 80ch;">
+      Change values and instantly see how the prediction changes. This is the “interactive ethics” part: recourse + transparency.
+    </p>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-3">
+    <div class="col-lg-5">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Input values</h5>
+          <form id="simForm">
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label">Gender</label>
+                <select class="form-select" name="Gender">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Married</label>
+                <select class="form-select" name="Married">
+                  <option value="Yes">Yes</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Education</label>
+                <select class="form-select" name="Education">
+                  <option value="Graduate">Graduate</option>
+                  <option value="Not Graduate">Not Graduate</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Employment</label>
+                <select class="form-select" name="Self_Employed">
+                  <option value="No">Salaried</option>
+                  <option value="Yes">Self-employed</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Dependents</label>
+                <select class="form-select" name="Dependents">
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3+">3+</option>
+                </select>
+              </div>
+
+              <div class="col-6">
+                <label class="form-label">Applicant Income</label>
+                <input class="form-control" type="number" name="ApplicantIncome" value="5000" min="0" step="100">
+              </div>
+              <div class="col-6">
+                <label class="form-label">Coapplicant Income</label>
+                <input class="form-control" type="number" name="CoapplicantIncome" value="0" min="0" step="100">
+              </div>
+
+              <div class="col-6">
+                <label class="form-label">Loan Amount</label>
+                <input class="form-control" type="number" name="LoanAmount" value="100" min="1" step="1">
+              </div>
+              <div class="col-6">
+                <label class="form-label">Term (months)</label>
+                <input class="form-control" type="number" name="Loan_Amount_Term" value="360" min="12" step="12">
+              </div>
+
+              <div class="col-6">
+                <label class="form-label">Credit History</label>
+                <select class="form-select" name="Credit_History">
+                  <option value="1.0">Good (1.0)</option>
+                  <option value="0.0">Bad (0.0)</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">Property Area</label>
+                <select class="form-select" name="Property_Area">
+                  <option value="Urban">Urban</option>
+                  <option value="Semiurban">Semiurban</option>
+                  <option value="Rural">Rural</option>
+                </select>
+              </div>
+
+              <div class="col-12 mt-2">
+                <button type="button" class="btn btn-accent w-100" onclick="runSim()">Update result</button>
+              </div>
+              <div class="col-12">
+                <a class="btn btn-outline-accent w-100" href="{{ url_for('loan_page') }}">Open full prediction + explanations</a>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <h5 class="card-title mb-1">Updated prediction</h5>
+              <p class="text-muted mb-0">This uses your existing `/predict` endpoint.</p>
+            </div>
+            <span id="simBadge" class="badge badge-accent rounded-pill">Waiting</span>
+          </div>
+          <hr>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-body">
+                  <div class="text-muted small">Decision</div>
+                  <div id="simDecision" class="fs-3 fw-bold">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-body">
+                  <div class="text-muted small">Probability (Approved)</div>
+                  <div id="simProb" class="fs-3 fw-bold">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3">
+            <div class="text-muted small mb-2">Notes</div>
+            <div id="simNotes" class="text-muted">Change inputs and click “Update result”.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function runSim(){
+  const form = document.getElementById('simForm');
+  const fd = new FormData(form);
+  const badge = document.getElementById('simBadge');
+  badge.textContent = 'Running…';
+  try{
+    const res = await fetch('/predict', {method:'POST', body: fd});
+    const json = await res.json();
+    if(!res.ok || json.error){
+      badge.textContent = 'Error';
+      document.getElementById('simNotes').textContent = json.error || 'Prediction failed. Please try again.';
+      return;
+    }
+    document.getElementById('simDecision').textContent = json.prediction;
+    document.getElementById('simProb').textContent = (json.probability * 100).toFixed(1) + '%';
+    badge.textContent = 'Updated';
+    const notes = [];
+    (json.validation_warnings || []).forEach(w => notes.push('Validation: ' + w.message));
+    (json.ethical_safeguards || []).forEach(w => notes.push('Ethics: ' + w.message));
+    document.getElementById('simNotes').textContent = notes.length ? notes.join(' | ') : 'No warnings.';
+  }catch(e){
+    badge.textContent = 'Error';
+    document.getElementById('simNotes').textContent = 'Prediction request failed. Check model setup and try again.';
+  }
+}
+</script>
+{% endblock %}
+

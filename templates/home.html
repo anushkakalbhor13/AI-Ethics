@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% set title = "Home · AI Ethics Lab" %}
+
+{% block content %}
+<section class="hero py-5">
+  <div class="container py-3">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <span class="badge badge-accent rounded-pill">Transparent AI · Ethics · Explainability</span>
+    </div>
+    <h1 class="display-5 fw-bold mb-3">AI Ethics Lab</h1>
+    <p class="lead text-muted mb-4" style="max-width: 70ch;">
+      Learn AI ethics concepts and try a real prediction simulator with explainability (SHAP/LIME) and bias analysis.
+    </p>
+
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-accent btn-lg" href="{{ url_for('learn') }}">Start Learning</a>
+      <a class="btn btn-outline-accent btn-lg" href="{{ url_for('simulator_page') }}">Try Simulator</a>
+      <a class="btn btn-outline-accent btn-lg" href="{{ url_for('loan_page') }}">Model Prediction</a>
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">What is AI Ethics?</h5>
+          <p class="card-text text-muted">
+            AI ethics focuses on building systems that are fair, explainable, accountable, privacy-preserving, and safe—especially in high-impact decisions.
+          </p>
+          <a href="{{ url_for('learn') }}" class="btn btn-sm btn-outline-accent">Learn topics</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Explainability</h5>
+          <p class="card-text text-muted">
+            See why a model predicted something using SHAP and LIME outputs and simple interpretations.
+          </p>
+          <a href="{{ url_for('loan_page') }}" class="btn btn-sm btn-outline-accent">Run a prediction</a>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Bias analysis</h5>
+          <p class="card-text text-muted">
+            Compare group outcomes (e.g., Male vs Female) and view a simple graph + summary stats.
+          </p>
+          <a href="{{ url_for('bias_page') }}" class="btn btn-sm btn-outline-accent">Open bias audit</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <div class="col-md-12">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Upload a dataset (CSV)</h5>
+          <p class="card-text text-muted">
+            Upload a CSV and the system runs the fixed model to generate predictions (plus a quick explanation preview).
+          </p>
+          <a href="{{ url_for('upload_page') }}" class="btn btn-sm btn-outline-accent">Upload CSV</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

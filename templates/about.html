@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% set title = "About · AI Ethics Lab" %}
+
+{% block content %}
+<section class="hero py-5">
+  <div class="container py-3">
+    <h1 class="display-6 fw-bold mb-2">About the Project</h1>
+    <p class="text-muted mb-0" style="max-width: 85ch;">
+      Problem statement, objectives, and technologies used.
+    </p>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-3">
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Problem statement</h5>
+          <p class="text-muted mb-0">
+            Many AI systems make high-impact decisions (loans, pricing) but behave like a black box.
+            Users and auditors need transparency to understand decisions, detect bias, and improve trust.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Objectives</h5>
+          <ul class="text-muted mb-0">
+            <li>Provide a prediction UI (loan + house) that feels like a real product</li>
+            <li>Explain outcomes using SHAP and LIME</li>
+            <li>Run basic bias/fairness diagnostics</li>
+            <li>Track history and export reports</li>
+            <li>Support CSV upload for batch predictions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <div class="col-lg-12">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Technologies used</h5>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="text-muted small">Backend</div>
+              <div class="fw-bold">Flask · SQLite</div>
+            </div>
+            <div class="col-md-4">
+              <div class="text-muted small">ML</div>
+              <div class="fw-bold">scikit-learn</div>
+            </div>
+            <div class="col-md-4">
+              <div class="text-muted small">Explainability</div>
+              <div class="fw-bold">SHAP · LIME</div>
+            </div>
+          </div>
+          <hr>
+          <div class="text-muted">
+            This is a demo product to showcase ethical AI concepts; it is not a production banking/pricing system.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

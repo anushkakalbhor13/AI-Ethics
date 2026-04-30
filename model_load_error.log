@@ -1,0 +1,4 @@
+Error loading model: Can't get attribute '_RemainderColsList' on <module 'sklearn.compose._column_transformer' from 'C:\\Users\\Avishkar\\Downloads\\ai1 (2)\\ai1\\ai1\\venv\\lib\\site-packages\\sklearn\\compose\\_column_transformer.py'>\nTraceback (most recent call last):
+  File "C:\Users\Avishkar\Downloads\ai1 (2)\ai1\ai1\app.py", line 321, in <module>
+    artifacts = pickle.load(f)
+AttributeError: Can't get attribute '_RemainderColsList' on <module 'sklearn.compose._column_transformer' from 'C:\\Users\\Avishkar\\Downloads\\ai1 (2)\\ai1\\ai1\\venv\\lib\\site-packages\\sklearn\\compose\\_column_transformer.py'>

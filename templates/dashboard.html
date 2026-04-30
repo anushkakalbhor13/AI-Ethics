@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% set title = "Dashboard · AI Ethics Lab" %}
+
+{% block content %}
+<section class="hero py-5">
+  <div class="container py-3">
+    <h1 class="display-6 fw-bold mb-2">Dashboard</h1>
+    <p class="text-muted mb-0" style="max-width: 85ch;">
+      Combined view: graphs, stats, and summary. (History-powered once you start running predictions.)
+    </p>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="text-muted small">Total predictions (stored)</div>
+          <div id="statTotal" class="display-6 fw-bold">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="text-muted small">Loan approved rate</div>
+          <div id="statApprove" class="display-6 fw-bold">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <div class="text-muted small">Last run</div>
+          <div id="statLast" class="fs-4 fw-bold">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-3">
+    <div class="col-lg-7">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Recent predictions</h5>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Model</th>
+                  <th>Result</th>
+                  <th class="text-end">Score</th>
+                </tr>
+              </thead>
+              <tbody id="recentBody">
+                <tr><td colspan="4" class="text-muted">Loading…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5 class="card-title">Summary</h5>
+          <p class="text-muted mb-3">
+            Use this dashboard in viva to show it’s a “real product”: history, stats, and exports.
+          </p>
+          <ul class="text-muted mb-0">
+            <li>Prediction tracking with timestamps</li>
+            <li>Bias analysis + fairness diagnostics</li>
+            <li>Explainability (SHAP/LIME) pages</li>
+            <li>Downloadable reports</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function loadDashboard(){
+  const res = await fetch('/api/stats');
+  const json = await res.json();
+  document.getElementById('statTotal').textContent = json.total_predictions ?? 0;
+  document.getElementById('statApprove').textContent = (json.loan_approved_rate == null) ? '—' : (json.loan_approved_rate * 100).toFixed(1) + '%';
+  document.getElementById('statLast').textContent = json.last_created_at ? new Date(json.last_created_at).toLocaleString() : '—';
+
+  const body = document.getElementById('recentBody');
+  body.innerHTML = '';
+  (json.recent || []).forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="text-muted">${r.created_at ? new Date(r.created_at).toLocaleString() : ''}</td>
+      <td>${r.model_key}</td>
+      <td>${r.prediction_text}</td>
+      <td class="text-end text-muted">${(r.score == null) ? '—' : Number(r.score).toFixed(3)}</td>
+    `;
+    body.appendChild(tr);
+  });
+  if(!(json.recent || []).length){
+    body.innerHTML = `<tr><td colspan="4" class="text-muted">No history yet. Run a prediction in Prediction/Simulator.</td></tr>`;
+  }
+}
+loadDashboard().catch(()=>{});
+</script>
+{% endblock %}
+

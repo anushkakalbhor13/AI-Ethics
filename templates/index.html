@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Ethics Lab — Transparent AI & Explainability</title>
+    <title>AI Ethics Lab — Interactive Learning Platform</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
@@ -743,6 +743,89 @@
         .badge.bg-success { background: var(--success) !important; color: var(--dark-bg); }
         .badge.bg-danger { background: var(--danger) !important; color: var(--dark-bg); }
         .text-muted { color: var(--text-muted) !important; }
+
+        /* --- Learning platform UI (kept lightweight, fun, animated) --- */
+        .lp-shell{max-width:980px;margin:0 auto;padding:0 22px 34px;}
+        .lp-tabs{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px;}
+        .zone-tab{
+            border:1px solid var(--dark-border);
+            background:rgba(255,255,255,0.02);
+            color:var(--text);
+            padding:10px 14px;
+            border-radius:999px;
+            font-weight:700;
+            cursor:pointer;
+            transition:transform .2s ease, border-color .2s ease, background .2s ease;
+        }
+        .zone-tab:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.06);}
+        .zone-tab.active{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 3px rgba(34,211,238,.12);}
+        .zone{display:none;}
+        .zone.active{display:block;animation:fadeUp .4s ease-out;}
+        .lp-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+        .lp-card{
+            background:var(--dark-card);
+            border:1px solid var(--dark-border);
+            border-radius:18px;
+            overflow:hidden;
+            transform:translateY(6px);
+            opacity:.98;
+            transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+        }
+        .lp-card:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.28);box-shadow:0 14px 40px rgba(0,0,0,.22);}
+        .lp-card-top{padding:18px 18px 12px;}
+        .lp-emoji{font-size:24px;margin-bottom:8px;}
+        .lp-title{font-size:18px;font-weight:900;margin-bottom:6px;letter-spacing:-.01em;}
+        .lp-desc{color:var(--text-muted);font-size:14px;line-height:1.4;}
+        .lp-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+        .lp-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--dark-border);border-radius:999px;padding:6px 10px;color:var(--text-muted);font-size:12px;background:rgba(255,255,255,0.02);}
+        .lp-card-actions{padding:0 18px 18px;}
+        .lp-btn{
+            width:100%;
+            border:none;
+            border-radius:12px;
+            padding:12px 14px;
+            font-weight:900;
+            background:linear-gradient(135deg, var(--accent), #06b6d4);
+            color:var(--dark-bg);
+            cursor:pointer;
+            transition:transform .2s ease, filter .2s ease;
+        }
+        .lp-btn:hover{transform:translateY(-2px);filter:brightness(1.08);}
+        .lp-muted{color:var(--text-muted);}
+        .lp-box{border:1px solid var(--dark-border);background:rgba(255,255,255,0.02);border-radius:16px;padding:16px;}
+        .lp-box-title{font-weight:900;margin-bottom:10px;}
+        .lp-box-body{color:var(--text-muted);line-height:1.55;}
+        .lp-lesson-grid{display:grid;gap:14px;grid-template-columns:1fr;}
+        @media (min-width: 992px){.lp-lesson-grid{grid-template-columns:1fr 1fr;}}
+        .lp-steps{margin:0;padding-left:18px;}
+        .mt{margin-top:14px;}
+
+        .lp-scenario{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--dark-border);background:rgba(255,255,255,0.02);color:var(--text);cursor:pointer;transition:transform .2s ease,border-color .2s ease;}
+        .lp-scenario:hover{transform:translateY(-2px);border-color:rgba(34,211,238,.35);}
+        .lp-scenario-emoji{font-size:18px;}
+        .lp-scenario-title{flex:1;text-align:left;font-weight:800;}
+        .lp-scenario-arrow{color:var(--accent);font-weight:900;}
+        .lp-choices{display:grid;gap:10px;}
+        .lp-choice{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--dark-border);background:var(--dark-card);color:var(--text);cursor:pointer;transition:transform .2s ease,border-color .2s ease,background .2s ease;}
+        .lp-choice:hover{transform:translateY(-2px);border-color:rgba(167,139,250,.28);background:var(--dark-card-hover);}
+        .lp-choice-id{min-width:24px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;background:rgba(34,211,238,.15);color:var(--accent);border:1px solid rgba(34,211,238,.25);}
+        .lp-feedback-inner{border-radius:16px;padding:14px 16px;border:1px solid var(--dark-border);background:rgba(255,255,255,0.02);}
+        .lp-feedback-inner.ok{border-color:rgba(52,211,153,.35);box-shadow:0 0 24px rgba(52,211,153,.12);}
+        .lp-feedback-inner.no{border-color:rgba(248,113,113,.35);box-shadow:0 0 24px rgba(248,113,113,.10);}
+        .lp-feedback-title{font-weight:900;margin-bottom:6px;}
+        .lp-hint{color:var(--text-muted);font-size:14px;}
+        #funConfetti{position:relative;height:0;}
+        .confetti-dot{
+            position:absolute;
+            top:-8px;
+            width:8px;height:8px;border-radius:3px;
+            animation:confettiDrop .8s ease-out forwards;
+            opacity:.95;
+        }
+        @keyframes confettiDrop{
+            from{transform:translateY(0) rotate(0deg);}
+            to{transform:translateY(68px) rotate(180deg);opacity:0;}
+        }
     </style>
 </head>
 <body>
@@ -756,19 +839,37 @@
 <div class="page-content">
 
 <nav class="top-bar">
-    <div class="top-bar-inner">AI Ethics Lab · Explainable AI</div>
+    <div class="top-bar-inner">AI Ethics Lab · Loan Explainability</div>
 </nav>
 
 <header class="hero">
     <div class="hero-inner">
         <p class="hero-badge">Transparent by design</p>
-        <h1 class="headline">See how AI decides.</h1>
-        <p class="subhead">Explore a loan-decision AI with full explainability. We show every factor that drives the outcome—so you can audit fairness, accountability, and trust.</p>
+        <h1 class="headline">See how AI decides loan approval.</h1>
+        <p class="subhead">Classification model + explainability + diagnostic fairness (group approval/error gaps).</p>
     </div>
 </header>
 
 <div class="section-wrap">
     <div class="section-inner">
+        <div class="mb-4 p-3 rounded" style="border:1px solid var(--dark-border);background:rgba(255,255,255,0.02);">
+            <p class="hero-badge mb-1">Transparent by design</p>
+            <h3 class="mb-2" style="font-weight:800;">See how AI decides loan approval.</h3>
+            <p class="text-muted mb-2">Classification model + explainability + diagnostic fairness (group approval/error gaps).</p>
+            <div class="small text-muted">
+                <strong>What this does:</strong> You enter a loan scenario (income, credit history, term, area, etc.). The model predicts Approved/Rejected and explains what pushed the decision up or down using SHAP/LIME, plus counterfactual and anchor-style reasoning.
+            </div>
+            <div class="small text-muted mt-2">
+                <strong>Why ethical AI here:</strong> Loan models can create unfair outcomes for some groups. Ethical AI makes decisions transparent, checks group gaps, and flags sensitive/proxy feature risk.
+            </div>
+        </div>
+        <div class="mb-4 p-3 rounded" style="border:1px solid var(--dark-border);background:rgba(255,255,255,0.02);">
+            <div class="small text-muted mb-2">Prediction scenarios</div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-info btn-sm" href="{{ url_for('loan_page') }}">Loan approval</a>
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('house_page') }}">House price prediction</a>
+            </div>
+        </div>
     <form id="loanForm">
             <div class="section-label">Scenario: inputs for the AI loan model</div>
             <div class="form-section">
@@ -923,10 +1024,10 @@
                     </div>
                     <span class="btn-arrow">→</span>
                 </button>
-                <button type="button" class="explain-btn-apple" onclick="explainPDP()">
+                <button type="button" class="explain-btn-apple" onclick="compareShapLime()">
                     <div>
-                        <span class="title">Partial dependence (PDP)</span>
-                        <div class="desc">How one factor (e.g. income) affects the model globally</div>
+                        <span class="title">Compare SHAP vs LIME</span>
+                        <div class="desc">Show both side-by-side for easy comparison</div>
                     </div>
                     <span class="btn-arrow">→</span>
                 </button>
@@ -944,21 +1045,52 @@
                     </div>
                     <span class="btn-arrow">→</span>
                 </button>
+                <button type="button" class="explain-btn-apple" onclick="showFairness()">
+                    <div>
+                        <span class="title">Fairness audit</span>
+                        <div class="desc">Group metrics (diagnostic) to check for bias patterns</div>
+                    </div>
+                    <span class="btn-arrow">→</span>
+                </button>
             </div>
     </div>
 
-        <div id="xaiResult" class="xai-panel">
+        <!-- Main explanation panel (unchanged behavior) -->
+        <div id="xaiResult" class="xai-panel" style="margin-top:22px;">
             <div class="panel-header" id="xaiHeader"></div>
             <div class="panel-info" id="xaiInfo"></div>
             <div class="panel-content" id="xaiContent"></div>
             <div class="panel-interpret" id="xaiInterpretation"></div>
         </div>
+
+        <!-- Compare output is shown inside the main panel -->
     </div>
 </section>
 
 </div><!-- .page-content -->
 
 <script>
+    // Small UI tuning: keep factor lists compact and scrollable
+    (function ensureStyles() {
+        var id = 'xai-compact-styles';
+        if (document.getElementById(id)) return;
+        var css = document.createElement('style');
+        css.id = id;
+        css.textContent = `
+        .factor-list { max-height: 240px; overflow: auto; }
+        .factor-card { padding: 12px 14px; }
+        .factor-card .factor-name { font-weight: 600; }
+        .factor-card .factor-desc { font-size: 13px; opacity: 0.9; }
+        .factor-card .factor-why { font-size: 13px; margin-top: 6px; }
+        @media (min-width: 992px) { .factor-list { max-height: 220px; } }
+        .compare-table { width: 100%; border-collapse: collapse; }
+        .compare-table th, .compare-table td { border-bottom: 1px solid var(--dark-border); padding: 8px 8px; vertical-align: top; font-size: 13px; }
+        .compare-badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; }
+        .compare-badge.pos { background: var(--success); color: #0b1e12; }
+        .compare-badge.neg { background: var(--danger); color: #2b0e0e; }
+        `;
+        document.head.appendChild(css);
+    })();
     async function predictLoan() {
         var form = document.getElementById('loanForm');
         var formData = new FormData(form);
@@ -966,6 +1098,7 @@
         var resBox = document.getElementById('predictionResult');
         var loading = document.getElementById('loading');
         var xaiPanel = document.getElementById('xaiResult');
+        // Keep behavior as before: single main panel
 
         resBox.classList.remove('visible');
         resBox.style.display = 'none';
@@ -1012,21 +1145,108 @@
             var response = await fetch(endpoint, { method: 'POST', body: formData });
             var json = await response.json();
             if (json.error) { alert('Could not generate explanation: ' + json.error); return; }
-            displayXAI(json, endpoint);
+            displayXAIInto(json, endpoint, 'main');
             xaiPanel.classList.add('visible'); xaiPanel.style.display = 'block';
             xaiPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         } catch (e) { console.error(e); alert('Something went wrong. Please try again.'); }
         finally { loading.classList.remove('visible'); loading.style.display = 'none'; }
     }
-    function displayXAI(json, endpoint) {
-        var header = document.getElementById('xaiHeader');
-        var info = document.getElementById('xaiInfo');
-        var content = document.getElementById('xaiContent');
-        var interp = document.getElementById('xaiInterpretation');
+
+    async function compareShapLime() {
+        var form = document.getElementById('loanForm');
+        var loading = document.getElementById('loading');
+        var xaiPanel = document.getElementById('xaiResult');
+        xaiPanel.classList.remove('visible'); xaiPanel.style.display = 'none';
+        loading.classList.add('visible'); loading.style.display = 'block';
+        loading.querySelector('p').textContent = 'Comparing SHAP + LIME…';
+        try {
+            var shapRes = await fetch('/explain/shap', { method: 'POST', body: new FormData(form) });
+            var shapJson = await shapRes.json();
+            if (shapJson.error) { alert('Could not generate SHAP: ' + shapJson.error); return; }
+
+            var limeRes = await fetch('/explain/lime', { method: 'POST', body: new FormData(form) });
+            var limeJson = await limeRes.json();
+            if (limeJson.error) { alert('Could not generate LIME: ' + limeJson.error); return; }
+
+            // Build intersection of features shown by both methods
+            var shapMap = {};
+            (shapJson.data || []).forEach(function(it){
+                shapMap[it.feature] = it;
+            });
+            var limeMap = {};
+            (limeJson.data || []).forEach(function(it){
+                if (it.feature) limeMap[it.feature] = it;
+            });
+            var common = Object.keys(shapMap).filter(function(k){ return limeMap[k]; });
+            common.sort(function(a,b){
+                return Math.abs(shapMap[b].shap_value) - Math.abs(shapMap[a].shap_value);
+            });
+
+            var compareData = common.map(function(k){
+                return {
+                    feature: k,
+                    shap: shapMap[k],
+                    lime: limeMap[k]
+                };
+            });
+
+            var compareJson = {
+                data: compareData,
+                info: {
+                    title: 'SHAP vs LIME (common factors)',
+                    description: 'This view shows only features that appear in both SHAP and LIME for your case.',
+                    details: 'SHAP is a contribution score; LIME is a local surrogate weight. They are not the same unit, but comparing direction and top drivers is useful.',
+                    interpretation: 'Look for agreement: if both methods say a feature supports approval (positive), it’s a strong signal. If they disagree, treat the explanation cautiously and review inputs.'
+                },
+                validation_warnings: (shapJson.validation_warnings || []).concat(limeJson.validation_warnings || []),
+                ethical_safeguards: (shapJson.ethical_safeguards || []).concat(limeJson.ethical_safeguards || [])
+            };
+
+            displayXAIInto(compareJson, 'compare', 'main');
+            xaiPanel.classList.add('visible'); xaiPanel.style.display = 'block';
+            xaiPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (e) { console.error(e); alert('Something went wrong. Please try again.'); }
+        finally { loading.classList.remove('visible'); loading.style.display = 'none'; }
+    }
+    async function showFairness() {
+        var loading = document.getElementById('loading');
+        var xaiPanel = document.getElementById('xaiResult');
+        xaiPanel.classList.remove('visible'); xaiPanel.style.display = 'none';
+        loading.classList.add('visible'); loading.style.display = 'block';
+        loading.querySelector('p').textContent = 'Running fairness audit…';
+        try {
+            var response = await fetch('/fairness');
+            var json = await response.json();
+            if (json.error) { alert('Fairness audit failed: ' + json.error); return; }
+            displayXAIInto({ data: json, info: { title: 'Fairness audit', description: 'Fairness metrics by group on a held-out test split.', details: (json.note || ''), interpretation: 'Look for large gaps between groups. This is a diagnostic, not a guarantee of fairness.' } }, 'fairness', 'main');
+            xaiPanel.classList.add('visible'); xaiPanel.style.display = 'block';
+            xaiPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (e) { console.error(e); alert('Something went wrong. Please try again.'); }
+        finally { loading.classList.remove('visible'); loading.style.display = 'none'; }
+    }
+
+    function displayXAIInto(json, endpoint, target) {
+        var header = document.getElementById(target === 'shap' ? 'shapHeader' : (target === 'lime' ? 'limeHeader' : 'xaiHeader'));
+        var info = document.getElementById(target === 'shap' ? 'shapInfo' : (target === 'lime' ? 'limeInfo' : 'xaiInfo'));
+        var content = document.getElementById(target === 'shap' ? 'shapContent' : (target === 'lime' ? 'limeContent' : 'xaiContent'));
+        var interp = document.getElementById(target === 'shap' ? 'shapInterpretation' : (target === 'lime' ? 'limeInterpretation' : 'xaiInterpretation'));
         var data = json.data;
         var meta = json.info;
         header.textContent = meta.title;
-        info.innerHTML = '<strong>What is this?</strong> ' + meta.description + '<br><small>' + meta.details + '</small>';
+        var warningsHtml = '';
+        if (json.validation_warnings && json.validation_warnings.length) {
+            warningsHtml += '<div class="mt-2 p-3 rounded" style="border:1px solid var(--dark-border);background:rgba(248,113,113,0.08)">' +
+                '<div style="font-weight:700;margin-bottom:6px;">Validation warnings</div>' +
+                json.validation_warnings.map(function(w){ return '<div class="small mb-1">- ' + w.message + '</div>'; }).join('') +
+                '</div>';
+        }
+        if (json.ethical_safeguards && json.ethical_safeguards.length) {
+            warningsHtml += '<div class="mt-2 p-3 rounded" style="border:1px solid var(--dark-border);background:rgba(167,139,250,0.10)">' +
+                '<div style="font-weight:700;margin-bottom:6px;">Ethical safeguards</div>' +
+                json.ethical_safeguards.map(function(w){ return '<div class="small mb-1">- ' + w.message + '</div>'; }).join('') +
+                '</div>';
+        }
+        info.innerHTML = '<strong>What is this?</strong> ' + meta.description + '<br><small>' + meta.details + '</small>' + warningsHtml;
         interp.innerHTML = '<strong>How to read this:</strong> ' + meta.interpretation;
         content.innerHTML = '';
         if (endpoint.indexOf('shap') !== -1) {
@@ -1037,12 +1257,12 @@
                 html += '<div class="factor-card">' +
                     '<div class="d-flex justify-content-between align-items-start">' +
                     '<span class="factor-name">' + (item.meta.name || item.feature) + '</span>' +
-                    '<span class="badge bg-' + (isPos ? 'success' : 'danger') + '">' + (isPos ? 'Helps' : 'Hurts') + '</span></div>' +
+                    '<span class="badge bg-' + (isPos ? 'success' : 'danger') + '">' + (isPos ? 'Helps' : 'Hurts') + ' · ' + (item.percent != null ? item.percent.toFixed(0) : '?') + '%</span></div>' +
                     '<div class="factor-desc">' + (item.meta.description || '') + '</div>' +
                     '<div class="progress progress-apple my-2"><div class="bar" style="width:' + width + '%;background:' + (isPos ? 'var(--success)' : 'var(--danger)') + '"></div></div>' +
-                    '<div class="factor-why"><strong>Why:</strong> ' + (item.meta.impact_meaning || '') + '</div></div>';
+                    '<div class="factor-why"><strong>Why:</strong> ' + (item.meta.why || item.meta.impact_meaning || '') + '</div></div>';
             });
-            content.innerHTML = html;
+            content.innerHTML = '<div class="factor-list">' + html + '</div>';
         } else if (endpoint.indexOf('lime') !== -1) {
             var html = '<div class="mb-3" style="font-size:17px;font-weight:600;">Top factors for your case</div>';
             data.forEach(function(item) {
@@ -1050,20 +1270,103 @@
                 html += '<div class="factor-card">' +
                     '<div class="d-flex justify-content-between align-items-start">' +
                     '<span class="factor-name">' + item.condition + '</span>' +
-                    '<span class="badge bg-' + (isPos ? 'success' : 'danger') + '">' + (isPos ? 'Supports' : 'Opposes') + '</span></div>' +
+                    '<span class="badge bg-' + (isPos ? 'success' : 'danger') + '">' + (isPos ? 'Supports' : 'Opposes') + ' · ' + (item.percent != null ? item.percent.toFixed(0) : '?') + '%</span></div>' +
                     '<div class="factor-desc">' + (item.meta.description || '') + '</div>' +
-                    '<div class="factor-why">' + (item.meta.impact_meaning || 'This range influenced the decision.') + '</div></div>';
+                    '<div class="factor-why"><strong>Why:</strong> ' + (item.meta.why || item.meta.impact_meaning || 'This range influenced the decision.') + '</div></div>';
             });
-            content.innerHTML = html;
-        } else if (endpoint.indexOf('pdp') !== -1) {
-            content.innerHTML = '<div class="text-center"><p class="small text-muted mb-2">How applicant income affects approval</p><img src="data:image/png;base64,' + data.image + '" class="img-fluid rounded" style="max-height:320px" /></div>';
+            content.innerHTML = '<div class="factor-list">' + html + '</div>';
         } else if (endpoint.indexOf('counterfactual') !== -1) {
             var html = '<p class="mb-2" style="font-weight:600;">Changes that could change the outcome:</p><ul class="mb-0">';
             data.forEach(function(c) { html += '<li class="mb-2">' + c + '</li>'; });
             html += '</ul>';
             content.innerHTML = html;
         } else if (endpoint.indexOf('anchor') !== -1) {
-            content.innerHTML = '<div class="factor-card mb-0"><p class="mb-1" style="font-weight:600;">Rule that applies to your case:</p><p class="mb-0" style="font-size:19px;">' + data.rule + '</p><small class="text-muted">Confidence: ' + (data.precision * 100).toFixed(0) + '%</small></div>';
+            // New anchor payload: data.rule + optional data.factors
+            var html = '<div class="factor-card mb-3"><p class="mb-1" style="font-weight:700;">Rule that applies to your case:</p>' +
+                '<p class="mb-0" style="font-size:19px;">' + data.rule + '</p>' +
+                (data.note ? '<small class="text-muted">' + data.note + '</small>' : '') +
+                '</div>';
+            if (data.factors && data.factors.length) {
+                html += '<div class="mb-2" style="font-weight:700;">Why these factors matter</div>';
+                data.factors.forEach(function(f){
+                    html += '<div class="factor-card">' +
+                        '<div class="d-flex justify-content-between align-items-start">' +
+                        '<span class="factor-name">' + (f.name || f.feature) + '</span>' +
+                        '<span class="badge bg-secondary">' + (f.value == null ? '—' : ('Your value: ' + f.value)) + '</span></div>' +
+                        '<div class="factor-desc">' + (f.description || '') + '</div>' +
+                        '<div class="factor-why"><strong>Why:</strong> ' + (f.why || '') + '</div>' +
+                        '</div>';
+                });
+            }
+            content.innerHTML = '<div class="factor-list">' + html + '</div>';
+        } else if (endpoint === 'compare') {
+            var html = '<div class="mb-3" style="font-size:17px;font-weight:700;">Common factors (shown by both SHAP &amp; LIME)</div>';
+            if (!data || !data.length) {
+                html += '<div class="factor-card"><div class="factor-desc">No common factors were found between SHAP and LIME for this case. Try running SHAP and LIME individually.</div></div>';
+                content.innerHTML = html;
+                return;
+            }
+            // Render as a side-by-side table
+            html += '<div class="table-responsive"><table class="compare-table">' +
+                '<thead><tr>' +
+                '<th style="width:28%">Feature</th>' +
+                '<th style="width:36%">SHAP</th>' +
+                '<th style="width:36%">LIME</th>' +
+                '</tr></thead><tbody>';
+            data.forEach(function(row){
+                var shap = row.shap || {};
+                var lime = row.lime || {};
+                var name = (shap.meta && (shap.meta.name || shap.feature)) || row.feature || '';
+                var shapDir = (shap.shap_value >= 0) ? 'Helps' : 'Hurts';
+                var limeDir = (lime.weight >= 0) ? 'Supports' : 'Opposes';
+                var shapBadge = '<span class="compare-badge ' + (shap.shap_value >= 0 ? 'pos' : 'neg') + '">' + shapDir + '</span>';
+                var limeBadge = '<span class="compare-badge ' + (lime.weight >= 0 ? 'pos' : 'neg') + '">' + limeDir + '</span>';
+                var shapWhy = (shap.meta && (shap.meta.why || shap.meta.impact_meaning)) || '';
+                var limeWhy = (lime.meta && (lime.meta.why || lime.meta.impact_meaning)) || '';
+                html += '<tr>' +
+                    '<td><div class="factor-name">' + name + '</div>' +
+                    '<div class="factor-desc">' + ((shap.meta && shap.meta.description) || (lime.meta && lime.meta.description) || '') + '</div></td>' +
+                    '<td><div>' + shapBadge + ' &nbsp;<strong>' + (shap.shap_value || 0).toFixed(3) + '</strong></div>' +
+                    (shapWhy ? '<div class="factor-why mt-1">' + shapWhy + '</div>' : '') + '</td>' +
+                    '<td><div>' + limeBadge + ' &nbsp;<strong>' + (lime.weight || 0).toFixed(3) + '</strong></div>' +
+                    (limeWhy ? '<div class="factor-why mt-1">' + limeWhy + '</div>' : '') + '</td>' +
+                    '</tr>';
+            });
+            html += '</tbody></table></div>';
+            content.innerHTML = html;
+        } else if (endpoint.indexOf('fairness') !== -1) {
+            function groupTable(block) {
+                if (!block || !block.groups) return '<div class="small text-muted">No data</div>';
+                var rows = Object.keys(block.groups).map(function(k){
+                    var g = block.groups[k];
+                    return '<tr><td>' + k + '</td><td>' + g.n + '</td><td>' + (g.positive_rate==null?'—':(g.positive_rate*100).toFixed(1)+'%') + '</td><td>' + (g.tpr==null?'—':(g.tpr*100).toFixed(1)+'%') + '</td><td>' + (g.fpr==null?'—':(g.fpr*100).toFixed(1)+'%') + '</td></tr>';
+                }).join('');
+                var s = block.summary || {};
+                return '<div class="factor-card">' +
+                    '<div style="font-weight:700;margin-bottom:10px;">' + block.sensitive_feature + '</div>' +
+                    '<div class="small text-muted mb-2">Demographic parity diff: ' + (s.demographic_parity_diff==null?'—':(s.demographic_parity_diff*100).toFixed(1)+'%') +
+                    ' | Equal opportunity diff: ' + (s.equal_opportunity_diff==null?'—':(s.equal_opportunity_diff*100).toFixed(1)+'%') +
+                    ' | FPR diff: ' + (s.fpr_diff==null?'—':(s.fpr_diff*100).toFixed(1)+'%') + '</div>' +
+                    '<div class="table-responsive"><table class="table table-sm table-dark align-middle mb-0">' +
+                    '<thead><tr><th>Group</th><th>n</th><th>Pred+ rate</th><th>TPR</th><th>FPR</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+                    '</div>';
+            }
+            var expl = (data.simple_explanations || {});
+            var explHtml = '<div class="factor-card">' +
+                '<div style="font-weight:700;margin-bottom:10px;">How to read this (simple)</div>' +
+                '<div class="small mb-1">- <strong>n</strong>: ' + (expl.n || '') + '</div>' +
+                '<div class="small mb-1">- <strong>Pred+ rate</strong>: ' + (expl.pred_positive_rate || '') + '</div>' +
+                '<div class="small mb-1">- <strong>TPR</strong>: ' + (expl.tpr || '') + '</div>' +
+                '<div class="small mb-1">- <strong>FPR</strong>: ' + (expl.fpr || '') + '</div>' +
+                '<div class="small mb-1">- <strong>Diff</strong>: ' + (expl.diffs || '') + '</div>' +
+                '<div class="small mb-0">- <strong>How the % is computed</strong>: ' + (expl.how_percentages || '') + '</div>' +
+                '</div>';
+            content.innerHTML =
+                explHtml +
+                groupTable(data.by_gender) +
+                groupTable(data.by_married) +
+                groupTable(data.by_education) +
+                groupTable(data.by_property_area);
         }
     }
     function animateValue(el, start, end, duration) {
@@ -1081,7 +1384,6 @@
     }
     function explainSHAP() { fetchXAI('/explain/shap'); }
     function explainLIME() { fetchXAI('/explain/lime'); }
-    function explainPDP() { fetchXAI('/explain/pdp'); }
     function explainCounterfactual() { fetchXAI('/explain/counterfactual'); }
     function explainAnchor() { fetchXAI('/explain/anchor'); }
 </script>
