@@ -21,6 +21,7 @@ import json as _json
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
+import assistant_helper
 AnchorTabular = None
 
 app = Flask(__name__)
@@ -41,36 +42,67 @@ def _db():
 def _init_db():
     conn = _db()
     try:
-        conn.execute(
-            """
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS users (
               id INTEGER PRIMARY KEY AUTOINCREMENT,
               username TEXT UNIQUE NOT NULL,
               password_hash TEXT NOT NULL,
               created_at TEXT NOT NULL
             )
-            """
-        )
-        conn.execute(
-            """
+        """)
+
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS prediction_history (
               id INTEGER PRIMARY KEY AUTOINCREMENT,
               user_id INTEGER,
-              model_key TEXT NOT NULL,               -- 'loan' | 'house'
+              model_key TEXT NOT NULL,
               input_json TEXT NOT NULL,
               prediction_text TEXT NOT NULL,
               score REAL,
               created_at TEXT NOT NULL,
               FOREIGN KEY(user_id) REFERENCES users(id)
             )
-            """
-        )
+        """)
+
         conn.commit()
     finally:
         conn.close()
-
 _init_db()
+@app.route('/assistant/respond', methods=['POST'])
+def assistant_respond():
+    payload = request.get_json(silent=True) or {}
 
+    query = payload.get('query') if 'query' in payload else payload.get('user_action')
+    page_name = payload.get('page_name') or payload.get('page') or request.path
+    simulation_data = payload.get('simulation_data') if 'simulation_data' in payload else payload.get('simulation')
+    prediction_output = payload.get('prediction_output') if 'prediction_output' in payload else payload.get('prediction')
+    dataset_info = payload.get('dataset_info') if 'dataset_info' in payload else payload.get('dataset') if 'dataset' in payload else None
+    history = payload.get('history') if 'history' in payload else payload.get('chatHistory') if 'chatHistory' in payload else payload.get('messages') if 'messages' in payload else []
+    # Normalize empty values to None for downstream helper
+    if simulation_data in ("", {}, []):
+        simulation_data = None
+    if prediction_output in ("", {}, []):
+        prediction_output = None
+    level = (payload.get('level') or 'beginner')
+
+    try:
+        result = assistant_helper.generate_assistant_response(
+            page=page_name,
+            user_action=query,
+            dataset_info=dataset_info,
+            simulation_data=simulation_data,
+            prediction_output=prediction_output,
+            level=level,
+            history=history,
+        )
+        return jsonify(result)
+
+    except Exception as e:
+        print("Assistant handler error:", str(e))
+        traceback.print_exc()
+        return jsonify({"error": "assistant_error", "detail": str(e)}), 500
+    
+    
 def current_user():
     uid = session.get("user_id")
     if not uid:
@@ -1000,7 +1032,7 @@ def learn_ethics_api():
 @app.route('/loan')
 def loan_page():
     # Existing loan demo UI (kept intact)
-    return render_template('index.html')
+    return render_template('loan.html')
 
 
 @app.route('/simulator')

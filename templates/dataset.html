@@ -84,3 +84,24 @@
 </div>
 {% endblock %}
 
+{% block scripts %}
+{{ super() }}
+<script>
+try{
+  // Expose both datasets to the assistant page for richer answers
+  window.datasetInfo = {
+    loan: {
+      name: "Loan Dataset",
+      rows: 614,
+      columns: ["Loan_ID","Gender","Married","Dependents","Education","Self_Employed","ApplicantIncome","CoapplicantIncome","LoanAmount","Loan_Amount_Term","Credit_History","Property_Area","Loan_Status"]
+    },
+    house: {
+      name: "House Dataset",
+      rows: 217,
+      columns: ["House_ID","Bedrooms","Bathrooms","SquareFootage","Location","Price","Garage","YearBuilt"]
+    }
+  };
+}catch(e){ console.warn('Could not set datasetInfo on dataset page', e); }
+</script>
+{% endblock %}
+

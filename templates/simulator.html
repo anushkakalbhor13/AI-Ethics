@@ -144,6 +144,7 @@
 {% endblock %}
 
 {% block scripts %}
+{{ super() }}
 <script>
 async function runSim(){
   const form = document.getElementById('simForm');
@@ -165,6 +166,11 @@ async function runSim(){
     (json.validation_warnings || []).forEach(w => notes.push('Validation: ' + w.message));
     (json.ethical_safeguards || []).forEach(w => notes.push('Ethics: ' + w.message));
     document.getElementById('simNotes').textContent = notes.length ? notes.join(' | ') : 'No warnings.';
+    // expose to assistant
+    try{
+      window.predictionOutput = json || null;
+      window.simulationData = { model: 'loan', input: Object.fromEntries(fd.entries()) } || null;
+    }catch(e){ console.warn('assistant context set failed', e); }
   }catch(e){
     badge.textContent = 'Error';
     document.getElementById('simNotes').textContent = 'Prediction request failed. Check model setup and try again.';

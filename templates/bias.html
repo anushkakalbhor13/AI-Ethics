@@ -165,6 +165,12 @@ async function runBias(){
     document.getElementById('biasSummary').textContent =
       'Approval gap (Male - Female): ' + diff.toFixed(1) + ' percentage points. If large, check fairness metrics + data distribution.';
     badge.textContent = 'Done';
+    // expose to assistant
+    try{
+      const baseInput = Object.fromEntries(base.entries());
+      window.predictionOutput = { male: m, female: f };
+      window.simulationData = { model: 'loan_bias_compare', input: baseInput };
+    }catch(e){ console.warn('assistant globals set failed', e); }
   }catch(e){
     badge.textContent = 'Error';
   }

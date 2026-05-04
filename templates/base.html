@@ -83,6 +83,150 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   {% block scripts %}{% endblock %}
+  <!-- Assistant widget: small helper to query /assistant/respond -->
+  <div id="assistant-root">
+    <button id="assistant-btn" class="btn btn-accent" style="position:fixed;right:18px;bottom:18px;z-index:1050;border-radius:999px;padding:12px 16px;">Ask Assistant</button>
+
+    <div id="assistant-panel" aria-hidden="true" style="position:fixed;right:18px;bottom:76px;z-index:1060;width:360px;max-height:60vh;display:none;">
+      <div class="card" style="border-radius:12px;overflow:hidden;">
+        <div class="card-header d-flex align-items-center justify-content-between" style="background:linear-gradient(90deg, rgba(34,211,238,0.06), rgba(167,139,250,0.04));">
+          <strong style="color:var(--text);">Assistant</strong>
+          <div>
+            <button id="assistant-clear" class="btn btn-sm btn-outline-accent">Clear</button>
+            <button id="assistant-close" class="btn btn-sm btn-outline-accent">✕</button>
+          </div>
+        </div>
+        <div id="assistant-messages" class="card-body" style="padding:12px;overflow:auto;max-height:44vh;background:rgba(0,0,0,0.02);">
+          <!-- messages go here -->
+        </div>
+        <div class="card-footer" style="background:transparent;border-top:1px solid var(--border);">
+          <div class="input-group">
+            <input id="assistant-input" type="text" class="form-control" placeholder="Ask a question..." aria-label="Ask assistant">
+            <button id="assistant-send" class="btn btn-accent">Send</button>
+          </div>
+          <div id="assistant-status" style="font-size:12px;color:var(--muted);margin-top:6px;display:none;">Thinking…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // expose simple page name + dataset placeholder for assistant context
+    try{
+      window.pageName = window.location.pathname || document.title || 'unknown';
+    }catch(e){ window.pageName = document.title || 'unknown'; }
+    window.datasetInfo = window.datasetInfo || null;
+    async function callAssistant(payload) {
+      const res = await fetch('/assistant/respond', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try { return JSON.parse(text); }
+      catch (err) {
+        console.error('Assistant: failed to parse JSON response', err, 'raw response:', text);
+        try { return { error: 'invalid_response', raw: text }; } catch(e){ return { error: 'invalid_response' }; }
+      }
+    }
+
+    // Chat state
+    window.assistantChat = window.assistantChat || { messages: [] };
+
+    function renderMessage(msg){
+      const cont = document.getElementById('assistant-messages');
+      if(!cont) return;
+      const el = document.createElement('div');
+      el.style.marginBottom = '8px';
+      const content = msg.content || msg.text || '';
+      if(msg.role === 'user'){
+        el.innerHTML = '<div style="text-align:right;"><div style="display:inline-block;background:linear-gradient(90deg, rgba(34,211,238,0.12), rgba(34,211,238,0.06));padding:10px 12px;border-radius:12px;color:var(--text);max-width:82%;">'+escapeHtml(content)+'</div></div>';
+      } else {
+        el.innerHTML = '<div style="text-align:left;"><div style="display:inline-block;background:rgba(255,255,255,0.03);padding:10px 12px;border-radius:12px;color:var(--text);max-width:82%;">'+escapeHtml(content)+'</div></div>';
+      }
+      cont.appendChild(el);
+      // auto-scroll
+      cont.scrollTop = cont.scrollHeight;
+    }
+
+    function escapeHtml(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function appendMessage(role, text){
+      const m = { role: role, content: text, ts: Date.now() };
+      window.assistantChat.messages.push(m);
+      renderMessage(m);
+    }
+
+    function setThinking(on){
+      const s = document.getElementById('assistant-status');
+      if(s) s.style.display = on ? 'block' : 'none';
+    }
+
+    // Toggle panel
+    const btn = document.getElementById('assistant-btn');
+    const panel = document.getElementById('assistant-panel');
+    const input = document.getElementById('assistant-input');
+    const send = document.getElementById('assistant-send');
+    const close = document.getElementById('assistant-close');
+    const clearBtn = document.getElementById('assistant-clear');
+
+    function openPanel(){ if(panel){ panel.style.display='block'; panel.setAttribute('aria-hidden','false'); input.focus(); }
+      // render existing messages
+      const cont = document.getElementById('assistant-messages'); if(cont){ cont.innerHTML=''; window.assistantChat.messages.forEach(renderMessage); cont.scrollTop = cont.scrollHeight; }
+    }
+    function closePanel(){ if(panel){ panel.style.display='none'; panel.setAttribute('aria-hidden','true'); } }
+
+    btn?.addEventListener('click', function(){ if(panel && panel.style.display === 'block'){ closePanel(); } else { openPanel(); } });
+    close?.addEventListener('click', closePanel);
+    clearBtn?.addEventListener('click', function(){ window.assistantChat.messages = []; const cont = document.getElementById('assistant-messages'); if(cont) cont.innerHTML=''; input.focus(); });
+
+    async function sendMessage(){
+      const q = (input && input.value) ? input.value.trim() : '';
+      if(!q) return;
+      appendMessage('user', q);
+      input.value = '';
+      setThinking(true);
+
+      // Build payload using global context variables if present
+      // send recent history (last 10) with {role, content}
+      const recent = (window.assistantChat.messages || []).slice(-10).map(m => ({ role: m.role, content: m.content }));
+      const payload = {
+        query: q || null,
+        page_name: (document.title && document.title.length) ? document.title : window.location.pathname,
+        dataset_info: (typeof window.datasetInfo !== 'undefined') ? window.datasetInfo : null,
+        simulation_data: (typeof window.simulationData !== 'undefined') ? window.simulationData : null,
+        prediction_output: (typeof window.predictionOutput !== 'undefined') ? window.predictionOutput : null,
+        level: 'beginner',
+        history: recent,
+        history_size: window.assistantChat.messages.length
+      };
+
+      try{
+        const res = await callAssistant(payload);
+        let assistantText = '';
+        if(res && res.error){ assistantText = 'Assistant error: ' + (res.detail || res.error); }
+        else if(res && (res.explanation || res.improvement || res.follow_up)){
+          assistantText = '';
+          if(res.explanation) assistantText += res.explanation + '\n\n';
+          if(res.improvement) assistantText += 'Improvement: ' + res.improvement + '\n\n';
+          if(res.follow_up) assistantText += res.follow_up;
+        } else if(res && typeof res === 'object'){
+          assistantText = JSON.stringify(res);
+        } else {
+          assistantText = String(res || 'No response');
+        }
+        appendMessage('assistant', assistantText);
+      }catch(e){
+        appendMessage('assistant', 'Assistant request failed. See console for details.');
+        console.error(e);
+      }finally{
+        setThinking(false);
+      }
+    }
+
+    send?.addEventListener('click', sendMessage);
+    input?.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); } });
+  </script>
+  <script>console.log('Assistant Loaded');</script>
 </body>
 </html>
 
